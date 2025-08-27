@@ -7,7 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+*Future improvements and features*
+
+## [1.0.0] - 2025-08-27
+
 ### Added
+- **Initial Release**: First stable version of Folder Cleaner
+- **Core Functionality**: Sensitive file detection and cleanup from multiple folders
+- **Interactive Setup**: First-time configuration wizard for sensitive file categories
+- **Category-Based Detection**: Predefined categories for different types of sensitive files
+- **Pattern Management**: Configurable patterns for each category
+- **Multi-Folder Support**: Monitor and clean multiple directories simultaneously
+- **Rich Terminal Interface**: Colored output and interactive file selection
+- **Multiple Operation Modes**: Interactive, dry-run, and auto-delete modes
+- **Configuration Persistence**: JSON-based configuration file
+- **Cross-Platform Terminal Support**: Native Unix terminal handling
 - **Project Refactoring**: Complete reorganization and cleanup of project structure
 - **Generic Package Name**: Renamed from "downloads-cleaner" to "folder-cleaner" for broader use
 - **Improved Architecture**: Better separation of concerns with dedicated file selector class
@@ -29,6 +43,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Selection Logic**: Fixed inappropriate multi-selection for single-choice scenarios
 - **User Interface**: Improved clarity of selection instructions and visual feedback
 - **Code Simplicity**: Removed unnecessary dependencies for cleaner, more maintainable code
+
+## [1.0.0] - 2025-08-27
+
+### Added
+- **Initial Release**: First stable version of Folder Cleaner
+- **Core Functionality**: Sensitive file detection and cleanup from multiple folders
+- **Interactive Setup**: First-time configuration wizard for sensitive file categories
+- **Category-Based Detection**: Predefined categories for different types of sensitive files
+- **Pattern Management**: Configurable patterns for each category
+- **Multi-Folder Support**: Monitor and clean multiple directories simultaneously
+- **Rich Terminal Interface**: Colored output and interactive file selection
+- **Multiple Operation Modes**: Interactive, dry-run, and auto-delete modes
+- **Configuration Persistence**: JSON-based configuration file
+- **Cross-Platform Terminal Support**: Native Unix terminal handling
 
 ## [0.2.0] - 2025-08-27
 
