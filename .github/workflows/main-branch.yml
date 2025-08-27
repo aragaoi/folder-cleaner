@@ -1,0 +1,218 @@
+name: Main Branch & Releases
+
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+    inputs:
+      release_type:
+        description: 'Release type for manual release'
+        required: true
+        default: 'patch'
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+
+jobs:
+  # Testing job with matrix (runs on multiple Python versions)
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.9', '3.11']
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v4
+        with:
+          python-version: ${{ matrix.python-version }}
+      
+      - name: Cache pip dependencies
+        uses: actions/cache@v3
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/setup.py') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+      
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          pip install flake8 black pytest pytest-cov
+      
+      - name: Lint with flake8
+        run: |
+          flake8 src/ --count --select=E9,F63,F7,F82 --show-source --statistics
+          flake8 src/ --count --exit-zero --max-complexity=10 --max-line-length=88 --statistics
+      
+      - name: Check code formatting with black
+        run: |
+          black --check src/
+      
+      - name: Test with pytest
+        run: |
+          pytest --cov=src/ --cov-fail-under=70
+
+  # Main workflow job (handles version bumping and releases)
+  main-workflow:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+      
+      - name: Cache pip dependencies
+        uses: actions/cache@v3
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-semver
+          restore-keys: |
+            ${{ runner.os }}-pip-
+      
+      - name: Install semver
+        run: |
+          python -m pip install --upgrade pip
+          pip install semver
+      
+      - name: Bump version based on tag (tag push)
+        id: tag-version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          TAG_VERSION="${GITHUB_REF#refs/tags/}"
+          # Remove 'v' prefix from tag
+          CLEAN_VERSION="${TAG_VERSION#v}"
+          echo "Tag version: $TAG_VERSION"
+          echo "Clean version: $CLEAN_VERSION"
+          
+          # Store the new version for later use
+          echo "new_version=$CLEAN_VERSION" >> $GITHUB_OUTPUT
+          echo "Version will be updated to match tag: $CLEAN_VERSION"
+      
+      - name: Bump version based on input (manual trigger)
+        id: bump
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          # Get current version
+          CURRENT_VERSION=$(grep 'version=' setup.py | sed "s/.*version=['\"]\([^'\"]*\)['\"].*/\1/")
+          RELEASE_TYPE="${{ github.event.inputs.release_type }}"
+          echo "Current version: $CURRENT_VERSION"
+          echo "Release type: $RELEASE_TYPE"
+          
+          # Remove dev suffix if present
+          BASE_VERSION=$(echo $CURRENT_VERSION | sed 's/-dev.*//')
+          echo "Base version: $BASE_VERSION"
+          
+          # Bump version based on input
+          NEW_VERSION=$(python -c "
+          import semver
+          v = semver.VersionInfo.parse('$BASE_VERSION')
+          if '$RELEASE_TYPE' == 'major':
+              new_v = v.bump_major()
+          elif '$RELEASE_TYPE' == 'minor':
+              new_v = v.bump_minor()
+          else:
+              new_v = v.bump_patch()
+          print(str(new_v))
+          ")
+          echo "New version: $NEW_VERSION"
+          
+          # Store the new version for later use
+          echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
+          echo "Version bumped to: $NEW_VERSION"
+      
+      - name: Update version in files
+        run: |
+          # Get version from either tag or manual input
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            NEW_VERSION="${{ steps.bump.outputs.new_version }}"
+          else
+            NEW_VERSION="${{ steps.tag-version.outputs.new_version }}"
+          fi
+          
+          echo "Updating files to version: $NEW_VERSION"
+          
+          # Update setup.py
+          sed -i "s/version=['\"][^'\"]*['\"]/version='$NEW_VERSION'/" setup.py
+          
+          # Update __init__.py
+          sed -i "s/__version__ = \"[^\"]*\"/__version__ = \"$NEW_VERSION\"/" src/folder_cleaner/__init__.py
+          
+          # Update CHANGELOG.md
+          sed -i "s/## \[Unreleased\]/## [$NEW_VERSION] - $(date +%Y-%m-%d)/" CHANGELOG.md
+          sed -i "1a\\\n## [Unreleased]\\n\\n*Future improvements and features\\n" CHANGELOG.md
+          
+          echo "Files updated to version: $NEW_VERSION"
+      
+      - name: Commit and push changes
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add setup.py src/folder_cleaner/__init__.py CHANGELOG.md
+          
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            git commit -m "chore: bump version to ${{ steps.bump.outputs.new_version }} [skip ci]"
+          else
+            git commit -m "chore: update version to match tag ${GITHUB_REF#refs/tags/} [skip ci]"
+          fi
+          
+          git push
+      
+      - name: Create Release (tag pushes only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ github.ref_name }}
+          release_name: Release ${{ github.ref_name }}
+          body: |
+            ## Release ${{ github.ref_name }}
+            
+            This release includes all commits since the last release.
+            
+            ### Installation
+            
+            ```bash
+            git clone https://github.com/${{ github.repository }}.git
+            cd folder-cleaner
+            pip install -e .
+            ```
+          draft: false
+          prerelease: false
+      
+      - name: Create Release (manual trigger only)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: "v${{ steps.bump.outputs.new_version }}"
+          release_name: Release ${{ steps.bump.outputs.new_version }}
+          body: |
+            ## Release ${{ steps.bump.outputs.new_version }}
+            
+            This is a **${{ github.event.inputs.release_type }}** release.
+            
+            ### Installation
+            
+            ```bash
+            git clone https://github.com/${{ github.repository }}.git
+            cd folder-cleaner
+            pip install -e .
+            ```
+          draft: false
+          prerelease: false
+      
+
