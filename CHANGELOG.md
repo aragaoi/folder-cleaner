@@ -8,6 +8,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Enhanced Interactive Selection**: Cross-platform interactive selection for all configuration lists
+- **Context-Aware Selection Modes**: Multi-selection for categories and patterns, single-selection for menus
+- **Visual Selection Indicators**: Checkboxes (☐/☑) for multi-select, radio buttons (○/●) for single-select
+- **Improved User Experience**: Clear instructions and intuitive navigation for each selection type
+
+### Changed
+- **Interactive Selection Behavior**: Different selection modes based on context (multi-select vs single-select)
+- **Selection Interface**: Updated visual indicators and instructions for better clarity
+- **Setup Flow**: Enhanced category selection, folder configuration, and pattern management
+
+### Fixed
+- **Selection Logic**: Fixed inappropriate multi-selection for single-choice scenarios
+- **User Interface**: Improved clarity of selection instructions and visual feedback
+
+## [0.2.0] - 2025-08-27
+
+### Added
 - **Modular Architecture**: Refactored from monolithic to modular structure
 - **Configuration Management**: Customizable settings with JSON config file
 - **Enhanced File Detection**: Improved scanner with better pattern matching

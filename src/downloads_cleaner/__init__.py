@@ -12,7 +12,7 @@ from .colors import Colors
 from .interactive_selector import InteractiveSelector
 from .setup import Setup
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __author__ = "aragaoi"
 
 __all__ = [
