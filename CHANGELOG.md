@@ -8,18 +8,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Project Refactoring**: Complete reorganization and cleanup of project structure
+- **Generic Package Name**: Renamed from "downloads-cleaner" to "folder-cleaner" for broader use
+- **Improved Architecture**: Better separation of concerns with dedicated file selector class
 - **Simplified Unix-Native Interface**: Clean, lightweight interactive selection using native terminal capabilities
 - **Enhanced Interactive Selection**: Context-aware selection modes for all configuration lists
 - **Visual Selection Indicators**: Checkboxes (☐/☑) for multi-select, radio buttons (○/●) for single-select
 - **Improved User Experience**: Clear instructions and intuitive navigation for each selection type
 
 ### Changed
+- **Package Structure**: Reorganized source code into cleaner, more logical structure
 - **Interactive Selection Implementation**: Simplified to use native Unix terminal handling for better reliability
 - **Interactive Selection Behavior**: Different selection modes based on context (multi-select vs single-select)
 - **Selection Interface**: Updated visual indicators and instructions for better clarity
 - **Setup Flow**: Enhanced category selection, folder configuration, and pattern management
+- **Dependencies**: Removed unnecessary packages and simplified requirements
 
 ### Fixed
+- **Code Organization**: Fixed import issues and improved module structure
 - **Selection Logic**: Fixed inappropriate multi-selection for single-choice scenarios
 - **User Interface**: Improved clarity of selection instructions and visual feedback
 - **Code Simplicity**: Removed unnecessary dependencies for cleaner, more maintainable code

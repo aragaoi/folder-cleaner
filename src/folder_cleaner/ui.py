@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import List
 from .colors import Colors
 from .scanner import FileScanner
-from .interactive_selector import InteractiveSelector
+from .file_selector import FileSelector
 
 
 class UI:
@@ -11,7 +11,7 @@ class UI:
     
     def __init__(self, scanner: FileScanner):
         self.scanner = scanner
-        self.interactive_selector = InteractiveSelector(scanner)
+        self.file_selector = FileSelector(scanner)
 
     def display_files(self, files: List[Path]) -> None:
         """Display list of sensitive files with details"""
@@ -44,8 +44,8 @@ class UI:
             return []
         
         try:
-            # Use interactive selector
-            selected_indices = self.interactive_selector.select_files(files)
+            # Use file selector
+            selected_indices = self.file_selector.select_files(files)
             
             # Convert to 1-based indexing for compatibility
             return [i + 1 for i in selected_indices]

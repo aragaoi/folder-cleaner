@@ -8,7 +8,7 @@ and allows selective deletion with user confirmation.
 
 import sys
 import argparse
-from downloads_cleaner import FolderCleaner
+from folder_cleaner import FolderCleaner
 
 
 def main():

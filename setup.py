@@ -9,20 +9,20 @@ with open("README.md", "r", encoding="utf-8") as fh:
     long_description = fh.read()
 
 setup(
-    name="downloads-cleaner",
+    name="folder-cleaner",
     version="0.2.0",
     author="aragaoi",
-    description="A Python script to monitor and clean sensitive files from the Downloads folder on macOS",
+    description="A Python script to monitor and clean sensitive files from multiple folders",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/aragaoi/downloads-cleaner",
+    url="https://github.com/aragaoi/folder-cleaner",
     packages=find_packages(where="src"),
     package_dir={"": "src"},
     classifiers=[
         "Development Status :: 4 - Beta",
         "Intended Audience :: End Users/Desktop",
         "License :: OSI Approved :: MIT License",
-        "Operating System :: MacOS",
+        "Operating System :: OS Independent",
         "Programming Language :: Python :: 3",
         "Programming Language :: Python :: 3.6",
         "Programming Language :: Python :: 3.7",
@@ -36,7 +36,7 @@ setup(
     python_requires=">=3.6",
     entry_points={
         "console_scripts": [
-            "downloads-cleaner=main:main",
+            "folder-cleaner=main:main",
         ],
     },
     install_requires=[],

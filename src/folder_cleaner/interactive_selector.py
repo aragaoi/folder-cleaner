@@ -9,7 +9,7 @@ from typing import List, Dict, Optional
 from .colors import Colors
 
 
-class UnixSelector:
+class InteractiveSelector:
     """Simple Unix-native interactive selector"""
     
     def select_items(self, items: List[Dict], multi_select: bool = True, title: str = "Select items") -> List[int]:
@@ -185,7 +185,7 @@ class SimpleSelector:
     """Simplified Unix-native selector for basic use cases"""
     
     def __init__(self):
-        self.selector = UnixSelector()
+        self.selector = InteractiveSelector()
     
     def select_files(self, items: List[Dict], multi_select: bool = True) -> List[int]:
         """

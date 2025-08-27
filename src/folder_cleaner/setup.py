@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import Dict, List, Set
 from .colors import Colors
 from .config import Config
-from .cross_platform_selector import SimpleSelector
+from .interactive_selector import SimpleSelector
 
 
 class Setup:
