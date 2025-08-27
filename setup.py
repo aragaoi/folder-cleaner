@@ -39,9 +39,7 @@ setup(
             "downloads-cleaner=main:main",
         ],
     },
-    install_requires=[
-        "simple-term-menu>=1.6.0",
-    ],
+    install_requires=[],
     extras_require={
         "dev": [
             "pytest>=6.0",

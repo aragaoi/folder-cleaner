@@ -1,4 +1,4 @@
-{
+n{
   "name": "folder-cleaner",
   "version": "0.1.0",
   "description": "A Python script to monitor and clean sensitive files from multiple folders",

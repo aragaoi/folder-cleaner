@@ -1,18 +1,20 @@
 """
-Cross-platform interactive selector using simple-term-menu
+Simple Unix-native interactive selector
 """
 
+import sys
+import tty
+import termios
 from typing import List, Dict, Optional
-from simple_term_menu import TerminalMenu
 from .colors import Colors
 
 
-class CrossPlatformSelector:
-    """Cross-platform interactive selector using simple-term-menu"""
+class UnixSelector:
+    """Simple Unix-native interactive selector"""
     
     def select_items(self, items: List[Dict], multi_select: bool = True, title: str = "Select items") -> List[int]:
         """
-        Interactive selection of items using simple-term-menu
+        Interactive selection of items using native Unix terminal
         
         Args:
             items: List of dictionaries with 'name', 'description', and 'key' fields
@@ -25,43 +27,120 @@ class CrossPlatformSelector:
         if not items:
             return []
         
-        # Prepare menu options (shorter for better display)
-        menu_options = []
-        for item in items:
-            # Use just the name for cleaner display
-            menu_options.append(item['name'])
+        selected_indices = set()
+        cursor_position = 0
+        
+        def _get_key() -> str:
+            """Get a single keypress from stdin"""
+            fd = sys.stdin.fileno()
+            old_settings = termios.tcgetattr(fd)
+            try:
+                tty.setraw(sys.stdin.fileno())
+                ch = sys.stdin.read(1)
+                return ch
+            finally:
+                termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
+        
+        def _clear_screen():
+            """Clear the terminal screen"""
+            print("\033[2J\033[H", end="")
+        
+        def _display_items():
+            """Display all items with selection status"""
+            _clear_screen()
+            print(Colors.colored(title, Colors.HEADER))
+            print(Colors.colored("=" * 80, Colors.OKBLUE))
+            
+            if multi_select:
+                print(Colors.colored("Use ↑/↓ arrows to navigate, SPACE to select/deselect, ENTER to confirm", Colors.OKBLUE))
+                print(Colors.colored("Press 'a' to select all, 'n' to select none, 'q' to quit", Colors.OKBLUE))
+            else:
+                print(Colors.colored("Use ↑/↓ arrows to navigate, ENTER to select, 'q' to quit", Colors.OKBLUE))
+            print()
+            
+            for i, item in enumerate(items):
+                is_cursor = (i == cursor_position)
+                is_selected = (i in selected_indices)
+                
+                cursor_indicator = "▶" if is_cursor else " "
+                if multi_select:
+                    selection_indicator = Colors.colored("☐", Colors.WARNING) if not is_selected else Colors.colored("☑", Colors.OKGREEN)
+                else:
+                    selection_indicator = Colors.colored("○", Colors.WARNING) if not is_selected else Colors.colored("●", Colors.OKGREEN)
+                
+                if is_cursor:
+                    print(f"{Colors.colored(cursor_indicator, Colors.OKCYAN)} {selection_indicator} {Colors.colored(f'{i+1:2d}.', Colors.OKCYAN)} {Colors.colored(item['name'], Colors.BOLD)}")
+                    print(f"    {Colors.colored(item['description'], Colors.OKBLUE)}")
+                else:
+                    print(f"{cursor_indicator} {selection_indicator} {Colors.colored(f'{i+1:2d}.', Colors.OKBLUE)} {Colors.colored(item['name'], Colors.BOLD)}")
+                    print(f"    {Colors.colored(item['description'], Colors.OKBLUE)}")
+                print()
+            
+            print(Colors.colored("=" * 80, Colors.OKBLUE))
+            if multi_select:
+                print(f"{Colors.colored('Selected:', Colors.HEADER)} {Colors.colored(f'{len(selected_indices)}/{len(items)}', Colors.OKGREEN)} items")
+            else:
+                if selected_indices:
+                    selected_item = items[list(selected_indices)[0]]
+                    print(f"{Colors.colored('Selected:', Colors.HEADER)} {Colors.colored(selected_item['name'], Colors.OKGREEN)}")
+                else:
+                    print(f"{Colors.colored('Selected:', Colors.HEADER)} {Colors.colored('None', Colors.WARNING)}")
+        
+        # Hide cursor
+        print("\033[?25l", end="")
         
         try:
-            if multi_select:
-                # Multi-selection menu
-                terminal_menu = TerminalMenu(
-                    menu_options,
-                    title=title,
-                    multi_select=True,
-                    show_multi_select_hint=True,
-                )
+            _display_items()
+            
+            while True:
+                key = _get_key()
                 
-                menu_indices = terminal_menu.show()
-                if menu_indices is None:
-                    return []
-                return sorted(menu_indices)
-            else:
-                # Single-selection menu
-                terminal_menu = TerminalMenu(
-                    menu_options,
-                    title=title,
-                    multi_select=False,
-                )
+                if key == '\x1b':  # Escape sequence
+                    next_key = _get_key()
+                    if next_key == '[':
+                        arrow_key = _get_key()
+                        if arrow_key == 'A':  # Up arrow
+                            if cursor_position > 0:
+                                cursor_position -= 1
+                                _display_items()
+                        elif arrow_key == 'B':  # Down arrow
+                            if cursor_position < len(items) - 1:
+                                cursor_position += 1
+                                _display_items()
                 
-                menu_index = terminal_menu.show()
-                if menu_index is None:
-                    return []
-                return [menu_index]
+                elif key == ' ':  # Spacebar (multi-select only)
+                    if multi_select:
+                        if cursor_position in selected_indices:
+                            selected_indices.remove(cursor_position)
+                        else:
+                            selected_indices.add(cursor_position)
+                        _display_items()
                 
-        except Exception as e:
-            # Fallback to text input if menu fails
-            print(f"Menu failed: {e}")
-            return self._text_fallback(items, multi_select)
+                elif key == 'a':  # Select all (multi-select only)
+                    if multi_select:
+                        selected_indices = set(range(len(items)))
+                        _display_items()
+                
+                elif key == 'n':  # Select none (multi-select only)
+                    if multi_select:
+                        selected_indices = set()
+                        _display_items()
+                
+                elif key == '\r' or key == '\n':  # Enter
+                    if not multi_select and not selected_indices:
+                        # For single-select, select the current item if nothing is selected
+                        selected_indices.add(cursor_position)
+                    break
+                
+                elif key == 'q':  # Quit
+                    selected_indices = set()
+                    break
+        
+        finally:
+            # Show cursor
+            print("\033[?25h", end="")
+        
+        return sorted(list(selected_indices))
     
     def _text_fallback(self, items: List[Dict], multi_select: bool) -> List[int]:
         """Text-based fallback for selection"""
@@ -103,10 +182,10 @@ class CrossPlatformSelector:
 
 
 class SimpleSelector:
-    """Simplified cross-platform selector for basic use cases"""
+    """Simplified Unix-native selector for basic use cases"""
     
     def __init__(self):
-        self.selector = CrossPlatformSelector()
+        self.selector = UnixSelector()
     
     def select_files(self, items: List[Dict], multi_select: bool = True) -> List[int]:
         """
@@ -122,7 +201,7 @@ class SimpleSelector:
         try:
             return self.selector.select_items(items, multi_select=multi_select)
         except Exception as e:
-            # Fallback to simple text input if prompt_toolkit fails
+            # Fallback to simple text input if interactive selection fails
             print(f"Interactive selection failed: {e}")
             print("Falling back to text input...")
             return self.selector._text_fallback(items, multi_select)
