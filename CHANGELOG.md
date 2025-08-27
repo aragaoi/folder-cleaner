@@ -8,17 +8,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Cross-Platform Interactive Selection**: Replaced Unix-specific implementation with simple-term-menu library
+- **Simplified Menu Interface**: Clean, lightweight interactive menus that work on all platforms
 - **Enhanced Interactive Selection**: Cross-platform interactive selection for all configuration lists
 - **Context-Aware Selection Modes**: Multi-selection for categories and patterns, single-selection for menus
 - **Visual Selection Indicators**: Checkboxes (☐/☑) for multi-select, radio buttons (○/●) for single-select
 - **Improved User Experience**: Clear instructions and intuitive navigation for each selection type
 
 ### Changed
+- **Interactive Selection Library**: Switched from prompt_toolkit to simple-term-menu for simpler interface
 - **Interactive Selection Behavior**: Different selection modes based on context (multi-select vs single-select)
 - **Selection Interface**: Updated visual indicators and instructions for better clarity
 - **Setup Flow**: Enhanced category selection, folder configuration, and pattern management
 
 ### Fixed
+- **Cross-Platform Compatibility**: Fixed interactive selection to work on Windows, macOS, and Linux
 - **Selection Logic**: Fixed inappropriate multi-selection for single-choice scenarios
 - **User Interface**: Improved clarity of selection instructions and visual feedback
 

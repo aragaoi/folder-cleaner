@@ -10,6 +10,7 @@ from .scanner import FileScanner
 from .ui import UI
 from .colors import Colors
 from .interactive_selector import InteractiveSelector
+from .cross_platform_selector import CrossPlatformSelector, SimpleSelector
 from .setup import Setup
 
 __version__ = "0.2.0"
@@ -22,5 +23,7 @@ __all__ = [
     "UI",
     "Colors",
     "InteractiveSelector",
+    "CrossPlatformSelector",
+    "SimpleSelector",
     "Setup"
 ]

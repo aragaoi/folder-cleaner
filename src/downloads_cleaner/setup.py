@@ -1,11 +1,9 @@
 import os
-import sys
-import tty
-import termios
 from pathlib import Path
 from typing import Dict, List, Set
 from .colors import Colors
 from .config import Config
+from .cross_platform_selector import SimpleSelector
 
 
 class Setup:
@@ -71,6 +69,7 @@ class Setup:
 
     def __init__(self, config: Config):
         self.config = config
+        self.selector = SimpleSelector()
 
     def run_initial_setup(self) -> None:
         """Run initial setup to configure sensitive file categories"""
@@ -117,7 +116,7 @@ class Setup:
             })
         
         try:
-            selected_indices = self._interactive_select(items)
+            selected_indices = self.selector.select_files(items, multi_select=True)
             selected_categories = [category_keys[i] for i in selected_indices]
             
             if selected_categories:
@@ -134,117 +133,6 @@ class Setup:
             print(Colors.colored(f"Interactive selection failed: {e}", Colors.FAIL))
             print(Colors.colored("Falling back to text-based selection...", Colors.WARNING))
             return self._get_category_selections_fallback()
-
-    def _interactive_select(self, items: List[Dict], multi_select: bool = True) -> List[int]:
-        """Simple interactive selection for setup items"""
-        if not items:
-            return []
-        
-        selected_indices = set()
-        cursor_position = 0
-        
-        def _get_key() -> str:
-            """Get a single keypress from stdin"""
-            fd = sys.stdin.fileno()
-            old_settings = termios.tcgetattr(fd)
-            try:
-                tty.setraw(sys.stdin.fileno())
-                ch = sys.stdin.read(1)
-                return ch
-            finally:
-                termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
-        
-        def _clear_screen():
-            """Clear the terminal screen"""
-            print("\033[2J\033[H", end="")
-        
-        def _display_items():
-            """Display all items with selection status"""
-            _clear_screen()
-            print(Colors.colored("Select items:", Colors.HEADER))
-            if multi_select:
-                print(Colors.colored("Use ↑/↓ arrows to navigate, SPACE to select/deselect, ENTER to confirm", Colors.OKBLUE))
-                print(Colors.colored("Press 'a' to select all, 'n' to select none, 'q' to quit", Colors.OKBLUE))
-            else:
-                print(Colors.colored("Use ↑/↓ arrows to navigate, ENTER to select, 'q' to quit", Colors.OKBLUE))
-            print()
-            
-            for i, item in enumerate(items):
-                is_cursor = (i == cursor_position)
-                is_selected = (i in selected_indices)
-                
-                cursor_indicator = "▶" if is_cursor else " "
-                if multi_select:
-                    selection_indicator = Colors.colored("☑", Colors.OKGREEN) if is_selected else Colors.colored("☐", Colors.WARNING)
-                else:
-                    selection_indicator = Colors.colored("●", Colors.OKGREEN) if is_selected else Colors.colored("○", Colors.WARNING)
-                
-                if is_cursor:
-                    print(f"{Colors.colored(cursor_indicator, Colors.OKCYAN)} {selection_indicator} {Colors.colored(f'{i+1:2d}.', Colors.OKCYAN)} {Colors.colored(item['name'], Colors.BOLD)}")
-                    print(f"    {Colors.colored(item['description'], Colors.OKBLUE)}")
-                else:
-                    print(f"{cursor_indicator} {selection_indicator} {Colors.colored(f'{i+1:2d}.', Colors.OKBLUE)} {Colors.colored(item['name'], Colors.BOLD)}")
-                    print(f"    {Colors.colored(item['description'], Colors.OKBLUE)}")
-                print()
-            
-            print(Colors.colored("=" * 80, Colors.OKBLUE))
-            print(f"{Colors.colored('Selected:', Colors.HEADER)} {Colors.colored(f'{len(selected_indices)}/{len(items)}', Colors.OKGREEN)} items")
-        
-        # Hide cursor
-        print("\033[?25l", end="")
-        
-        try:
-            _display_items()
-            
-            while True:
-                key = _get_key()
-                
-                if key == '\x1b':  # Escape sequence
-                    next_key = _get_key()
-                    if next_key == '[':
-                        arrow_key = _get_key()
-                        if arrow_key == 'A':  # Up arrow
-                            if cursor_position > 0:
-                                cursor_position -= 1
-                                _display_items()
-                        elif arrow_key == 'B':  # Down arrow
-                            if cursor_position < len(items) - 1:
-                                cursor_position += 1
-                                _display_items()
-                
-                elif key == ' ':  # Spacebar (multi-select only)
-                    if multi_select:
-                        if cursor_position in selected_indices:
-                            selected_indices.remove(cursor_position)
-                        else:
-                            selected_indices.add(cursor_position)
-                        _display_items()
-                
-                elif key == 'a':  # Select all (multi-select only)
-                    if multi_select:
-                        selected_indices = set(range(len(items)))
-                        _display_items()
-                
-                elif key == 'n':  # Select none (multi-select only)
-                    if multi_select:
-                        selected_indices = set()
-                        _display_items()
-                
-                elif key == '\r' or key == '\n':  # Enter
-                    if not multi_select and not selected_indices:
-                        # For single-select, select the current item if nothing is selected
-                        selected_indices.add(cursor_position)
-                    break
-                
-                elif key == 'q':  # Quit
-                    selected_indices = set()
-                    break
-        
-        finally:
-            # Show cursor
-            print("\033[?25h", end="")
-        
-        return sorted(list(selected_indices))
 
     def _get_category_selections_fallback(self) -> List[str]:
         """Fallback method for category selection using text input"""
@@ -327,7 +215,7 @@ class Setup:
         ]
         
         try:
-            selected_indices = self._interactive_select(folder_options, multi_select=False)
+            selected_indices = self.selector.select_files(folder_options, multi_select=False)
             if not selected_indices:
                 print(Colors.colored("No option selected, using default folders.", Colors.WARNING))
                 self.config.folders = [
@@ -484,7 +372,7 @@ class Setup:
             ]
             
             try:
-                selected_indices = self._interactive_select(menu_items, multi_select=False)
+                selected_indices = self.selector.select_files(menu_items, multi_select=False)
                 if not selected_indices:
                     continue
                 
@@ -553,7 +441,7 @@ class Setup:
             })
         
         try:
-            selected_indices = self._interactive_select(category_items, multi_select=False)
+            selected_indices = self.selector.select_files(category_items, multi_select=False)
             if not selected_indices:
                 print(Colors.colored("No category selected.", Colors.WARNING))
                 return
@@ -617,7 +505,7 @@ class Setup:
             })
         
         try:
-            selected_indices = self._interactive_select(category_items, multi_select=False)
+            selected_indices = self.selector.select_files(category_items, multi_select=False)
             if not selected_indices:
                 print(Colors.colored("No category selected.", Colors.WARNING))
                 return
@@ -641,7 +529,7 @@ class Setup:
                     'key': pattern
                 })
             
-            selected_pattern_indices = self._interactive_select(pattern_items)
+            selected_pattern_indices = self.selector.select_files(pattern_items, multi_select=True)
             if not selected_pattern_indices:
                 print(Colors.colored("No patterns selected for removal.", Colors.WARNING))
                 return
@@ -719,7 +607,7 @@ class Setup:
             })
         
         try:
-            selected_indices = self._interactive_select(category_items, multi_select=False)
+            selected_indices = self.selector.select_files(category_items, multi_select=False)
             if not selected_indices:
                 print(Colors.colored("No category selected.", Colors.WARNING))
                 return
