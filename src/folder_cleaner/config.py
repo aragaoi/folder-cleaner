@@ -85,6 +85,13 @@ class Config:
         
         self.category_patterns: Dict[str, List[str]] = {}
         
+        # Scheduling configuration
+        self.schedule_enabled: bool = False
+        self.schedule_type: str = "daily"  # daily, weekly, hourly, custom
+        self.schedule_time: str = "09:00"  # HH:MM format
+        self.schedule_interval: int = 60   # minutes for custom interval
+        self.schedule_auto_delete: bool = False
+        
         self.load_config()
 
     def load_config(self) -> None:
@@ -103,6 +110,16 @@ class Config:
                         self.ignored_patterns = config['ignored_patterns']
                     if 'category_patterns' in config:
                         self.category_patterns = config['category_patterns']
+                    if 'schedule_enabled' in config:
+                        self.schedule_enabled = config['schedule_enabled']
+                    if 'schedule_type' in config:
+                        self.schedule_type = config['schedule_type']
+                    if 'schedule_time' in config:
+                        self.schedule_time = config['schedule_time']
+                    if 'schedule_interval' in config:
+                        self.schedule_interval = config['schedule_interval']
+                    if 'schedule_auto_delete' in config:
+                        self.schedule_auto_delete = config['schedule_auto_delete']
             except Exception as e:
                 print(f"Warning: Could not load config file: {e}")
 
@@ -114,6 +131,11 @@ class Config:
             'sensitive_patterns': self.sensitive_patterns,
             'ignored_patterns': self.ignored_patterns,
             'category_patterns': self.category_patterns,
+            'schedule_enabled': self.schedule_enabled,
+            'schedule_type': self.schedule_type,
+            'schedule_time': self.schedule_time,
+            'schedule_interval': self.schedule_interval,
+            'schedule_auto_delete': self.schedule_auto_delete,
             'last_updated': datetime.now().isoformat()
         }
         try:
@@ -184,3 +206,28 @@ class Config:
         if category in self.category_patterns and pattern in self.category_patterns[category]:
             self.category_patterns[category].remove(pattern)
             self.save_config()
+    
+    def configure_schedule(self, schedule_type: str, time: str = "09:00", 
+                          interval: int = 60, auto_delete: bool = False) -> None:
+        """Configure the cleaning schedule"""
+        self.schedule_type = schedule_type
+        self.schedule_time = time
+        self.schedule_interval = interval
+        self.schedule_auto_delete = auto_delete
+        self.schedule_enabled = True
+        self.save_config()
+    
+    def enable_schedule(self, enabled: bool = True) -> None:
+        """Enable or disable the cleaning schedule"""
+        self.schedule_enabled = enabled
+        self.save_config()
+    
+    def get_schedule_config(self) -> Dict:
+        """Get the current schedule configuration"""
+        return {
+            'enabled': self.schedule_enabled,
+            'type': self.schedule_type,
+            'time': self.schedule_time,
+            'interval': self.schedule_interval,
+            'auto_delete': self.schedule_auto_delete
+        }

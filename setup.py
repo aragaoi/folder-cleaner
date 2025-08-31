@@ -37,9 +37,12 @@ setup(
     entry_points={
         "console_scripts": [
             "folder-cleaner=main:main",
+            "folder-cleaner-scheduler=folder_cleaner_scheduler:main",
         ],
     },
-    install_requires=[],
+    install_requires=[
+        "schedule>=1.2.0",
+    ],
     extras_require={
         "dev": [
             "pytest>=6.0",
