@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Scheduled Cleaning**: Periodic automatic cleaning with configurable intervals
+- **Scheduler Module**: New `FolderCleanerScheduler` class for automated operations
+- **Multiple Schedule Types**: Daily, weekly, hourly, and custom interval scheduling
+- **Daemon Mode**: Background scheduler process for continuous operation
+- **Time-Based Scheduling**: Specify exact times for daily/weekly runs
+- **Auto-Delete Scheduling**: Option to enable automatic deletion for scheduled runs
+- **CLI Integration**: New `--schedule`, `--time`, `--interval`, `--auto-schedule`, and `--daemon` flags
+- **Background Processing**: Threaded scheduler with proper daemon thread handling
+- **Schedule Management**: View current schedule and clear all scheduled jobs
+
 *Future improvements and features*
 
 ## [1.0.0] - 2025-08-27

@@ -12,6 +12,7 @@ from .colors import Colors
 from .interactive_selector import InteractiveSelector, SimpleSelector
 from .file_selector import FileSelector
 from .setup import Setup
+from .scheduler import FolderCleanerScheduler, run_scheduler_daemon
 
 __version__ = "1.0.0"
 __author__ = "aragaoi"
@@ -25,5 +26,7 @@ __all__ = [
     "InteractiveSelector",
     "SimpleSelector",
     "FileSelector",
-    "Setup"
+    "Setup",
+    "FolderCleanerScheduler",
+    "run_scheduler_daemon"
 ]
