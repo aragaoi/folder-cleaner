@@ -1,6 +1,12 @@
 # Folder Cleaner
 
-A powerful Python tool for detecting and cleaning sensitive files from multiple folders with an intuitive interactive interface.
+A smart folder cleaner that detects and helps manage sensitive files on Unix-like systems.
+
+> **Note**: Built with AI assistance! 🎉
+> - Human author had the idea, designed it, AI coded it, human reviewed it all
+> - Built way faster than if the human did it alone!
+> - Built way smarter than if the AI did it alone!
+> - The AI stayed in its lane and didn't take over control - we are safe & sound
 
 ## Features
 
@@ -108,6 +114,12 @@ folder-cleaner --show-categories
 - Use with extreme caution
 - No confirmation prompts
 
+### Scheduled Mode
+- Run cleaning operations automatically at specified intervals
+- Support for daily, weekly, hourly, and custom intervals
+- Can run in background as daemon process
+- Option to enable auto-delete for scheduled runs
+
 ## Examples
 
 ### Clean Downloads Folder
@@ -123,6 +135,24 @@ folder-cleaner --dry-run
 ### Custom Configuration File
 ```bash
 folder-cleaner --config ~/custom_config.json
+```
+
+### Scheduled Cleaning
+```bash
+# Daily cleaning at 9 AM
+folder-cleaner --schedule daily --time "09:00"
+
+# Weekly cleaning every Monday at 10 AM
+folder-cleaner --schedule weekly --time "10:00"
+
+# Hourly cleaning
+folder-cleaner --schedule hourly
+
+# Custom interval (every 30 minutes)
+folder-cleaner --schedule custom --interval 30
+
+# Run as daemon with auto-delete
+folder-cleaner --schedule daily --time "08:00" --auto-schedule --daemon
 ```
 
 ## Safety Features
